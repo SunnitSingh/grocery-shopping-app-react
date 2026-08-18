@@ -2,49 +2,45 @@ import { useState } from "react";
 import Cart from "../component/Cart";
 import Coupon from "../component/Coupon";
 import Summary from "../component/Summary";
-import type { GroceryItem } from "../types/grocery";
+import { useCart } from "../context/CardContext";
 import { calculateDiscount } from "../utils/discount";
 
-interface CartPageProps {
-  cart: GroceryItem[];
-  deleteItem: (index: number) => void;
-  undoLastAction: () => void;
-}
+function CartPage() {
+  const {
+    cart,
+    deleteItem,
+    undoLastAction,
+  } = useCart();
 
-function CartPage({
-  cart,
-  deleteItem,
-  undoLastAction,
-}: CartPageProps) {
   const [coupon, setCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
-  const [couponDiscount, setCouponDiscount] = useState(0);
 
+  // Calculate total price
   const total = cart.reduce(
     (sum, item) => sum + item.price,
     0
   );
 
+  // Calculate discount based on total
   const discount = calculateDiscount(total);
 
-  const priceAfterDiscount = total - discount;
+  // Calculate coupon discount
+  const couponDiscount =
+    coupon.toUpperCase() === "SAVE10"
+      ? total * 0.1
+      : 0;
 
+  // Calculate final amount
   const finalAmount =
-    priceAfterDiscount - couponDiscount;
+    total - discount - couponDiscount;
 
+  // Apply coupon
   const applyCoupon = () => {
-    if (coupon.trim().toUpperCase() === "SAVE10") {
-      const discountAmount =
-        priceAfterDiscount * 0.1;
-
-      setCouponDiscount(discountAmount);
-
+    if (coupon.toUpperCase() === "SAVE10") {
       setCouponMessage(
-        "Coupon applied! You got 10% extra discount."
+        "Coupon applied successfully!"
       );
     } else {
-      setCouponDiscount(0);
-
       setCouponMessage(
         "Invalid coupon code."
       );
@@ -52,55 +48,48 @@ function CartPage({
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="mx-auto max-w-5xl">
+    <main className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-slate-100 px-4 py-10 sm:px-6 lg:px-10">
 
-        <h1 className="mb-6 text-3xl font-bold text-gray-800">
-          Shopping Cart
-        </h1>
+      <div className="mx-auto max-w-7xl">
 
-        {cart.length === 0 ? (
-          <div className="rounded-xl bg-white p-10 text-center shadow">
-            <p className="text-lg text-gray-500">
-              Your cart is empty.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-8 lg:grid-cols-3">
 
-            <div className="md:col-span-2">
-              <Cart
-                cart={cart}
-                deleteItem={deleteItem}
-              />
+          {/* Cart */}
+          <div className="lg:col-span-2">
 
-              <button
-                onClick={undoLastAction}
-                className="mt-4 rounded-lg bg-gray-700 px-5 py-2 font-medium text-white hover:bg-gray-800"
-              >
-                Undo Last Action
-              </button>
+            <Cart
+              cart={cart}
+              deleteItem={deleteItem}
+            />
 
-              <Coupon
-                coupon={coupon}
-                setCoupon={setCoupon}
-                applyCoupon={applyCoupon}
-                couponMessage={couponMessage}
-              />
-            </div>
+            <button
+              onClick={undoLastAction}
+              className="mt-5 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-800"
+            >
+              Undo Last Action
+            </button>
 
-            <Summary
-              total={total}
-              discount={discount}
-              couponDiscount={couponDiscount}
-              finalAmount={finalAmount}
+            <Coupon
+              coupon={coupon}
+              setCoupon={setCoupon}
+              applyCoupon={applyCoupon}
+              couponMessage={couponMessage}
             />
 
           </div>
-        )}
+
+          {/* Summary */}
+          <Summary
+            total={total}
+            discount={discount}
+            couponDiscount={couponDiscount}
+            finalAmount={finalAmount}
+          />
+
+        </div>
 
       </div>
-    </div>
+    </main>
   );
 }
 

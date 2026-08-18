@@ -1,67 +1,50 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import FilterBar from "../component/Filterbar";
 import GroceryList from "../component/GroceryList";
 import SearchBar from "../component/Searchbar";
+import { useCart } from "../context/CardContext";
 import { groceryData } from "../data/groceryData";
-import type { GroceryItem } from "../types/grocery";
 
-interface HomeProps {
-  addItem: (item: GroceryItem) => void;
-}
+function Home() {
+  const { addItem } = useCart();
 
-function Home({ addItem }: HomeProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("");
 
   const categories = [
     "All",
-    ...new Set(
-      groceryData.map((item) => item.category)
-    ),
+    ...new Set(groceryData.map((item) => item.category)),
   ];
 
-  const filteredItems = useMemo(() => {
-    let items = groceryData.filter((item) => {
-      const matchesSearch = item.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
+  let filteredItems = groceryData.filter((item) => {
+    const matchesSearch = item.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
 
-      const matchesCategory =
-        category === "All" ||
-        item.category === category;
+    const matchesCategory =
+      category === "All" ||
+      item.category === category;
 
-      return matchesSearch && matchesCategory;
-    });
+    return matchesSearch && matchesCategory;
+  });
 
-    if (sort === "low") {
-      items = [...items].sort(
-        (a, b) => a.price - b.price
-      );
-    }
+  if (sort === "low") {
+    filteredItems = [...filteredItems].sort(
+      (a, b) => a.price - b.price
+    );
+  }
 
-    if (sort === "high") {
-      items = [...items].sort(
-        (a, b) => b.price - a.price
-      );
-    }
-
-    return items;
-  }, [search, category, sort]);
+  if (sort === "high") {
+    filteredItems = [...filteredItems].sort(
+      (a, b) => b.price - a.price
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="mx-auto max-w-6xl">
+    <main className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-slate-100 px-4 py-10 sm:px-6 lg:px-10">
 
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">
-            Grocery Items
-          </h1>
-
-          <p className="mt-2 text-gray-500">
-            Select multiple items and add them to your cart.
-          </p>
-        </div>
+      <div className="mx-auto max-w-7xl">
 
         <SearchBar
           search={search}
@@ -82,7 +65,7 @@ function Home({ addItem }: HomeProps) {
         />
 
       </div>
-    </div>
+    </main>
   );
 }
 
